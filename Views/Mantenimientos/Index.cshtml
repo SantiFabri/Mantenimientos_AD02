@@ -1,0 +1,161 @@
+﻿@model IEnumerable<Mantenimientos_AD02.Models.Mantenimiento>
+
+@{
+    ViewData["Title"] = "Mantenimientos";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Gestión de mantenimientos</h2>
+            <p class="text-muted mb-0">
+                Consulta y administra los mantenimientos de los vehículos.
+            </p>
+        </div>
+
+        <a asp-action="Crear" class="btn btn-primary">
+            + Nuevo mantenimiento
+        </a>
+    </div>
+
+    @if (TempData["Mensaje"] != null)
+    {
+        <div class="alert alert-@TempData["TipoMensaje"] alert-dismissible fade show">
+            @TempData["Mensaje"]
+            <button type="button" class="btn-close"
+                    data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>Vehículo</th>
+                            <th>Tipo de mantenimiento</th>
+                            <th>Fecha</th>
+                            <th>Hora</th>
+                            <th>Kilometraje</th>
+                            <th>Estado</th>
+                            <th>Observaciones</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>@item.Id</td>
+                                    <td>@(item.Vehiculo?.Placa ?? "Sin vehículo")</td>
+                                    <td>@(item.TipoMantenimiento?.Nombre ?? "Sin tipo")</td>
+                                    <td>@item.Fecha.ToString("dd/MM/yyyy")</td>
+                                    <td>@item.Hora.ToString(@"hh\:mm")</td>
+                                    <td>@item.Kilometraje.ToString("N0") km</td>
+
+                                    <td>
+                                        @switch (item.Estado)
+                                        {
+                                            case "PENDIENTE":
+                                                <span class="badge bg-warning text-dark">PENDIENTE</span>
+                                                break;
+                                            case "EN PROCESO":
+                                                <span class="badge bg-info text-dark">EN PROCESO</span>
+                                                break;
+                                            case "FINALIZADO":
+                                                <span class="badge bg-success">FINALIZADO</span>
+                                                break;
+                                            case "CANCELADO":
+                                                <span class="badge bg-danger">CANCELADO</span>
+                                                break;
+                                            default:
+                                                <span class="badge bg-secondary">@item.Estado</span>
+                                                break;
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @(string.IsNullOrWhiteSpace(item.Observaciones)
+                                            ? "Sin observaciones"
+                                            : item.Observaciones)
+                                    </td>
+
+                                    <td>
+                                        <div class="d-flex flex-column gap-2">
+
+                                            <a asp-action="Editar"
+                                               asp-route-id="@item.Id"
+                                               class="btn btn-sm btn-warning">
+                                                Editar
+                                            </a>
+
+                                            <form asp-action="CambiarEstado"
+                                                  method="post">
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden"
+                                                       name="id"
+                                                       value="@item.Id" />
+
+                                                <select name="estado"
+                                                        class="form-select form-select-sm mb-1">
+                                                    <option value="PENDIENTE"
+                                                            selected="@(item.Estado == "PENDIENTE")">
+                                                        Pendiente
+                                                    </option>
+                                                    <option value="EN PROCESO"
+                                                            selected="@(item.Estado == "EN PROCESO")">
+                                                        En proceso
+                                                    </option>
+                                                    <option value="FINALIZADO"
+                                                            selected="@(item.Estado == "FINALIZADO")">
+                                                        Finalizado
+                                                    </option>
+                                                    <option value="CANCELADO"
+                                                            selected="@(item.Estado == "CANCELADO")">
+                                                        Cancelado
+                                                    </option>
+                                                </select>
+
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-info w-100">
+                                                    Cambiar estado
+                                                </button>
+                                            </form>
+
+                                            <a asp-action="Eliminar"
+                                               asp-route-id="@item.Id"
+                                               class="btn btn-sm btn-danger">
+                                                Eliminar
+                                            </a>
+
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="9" class="text-center py-4">
+                                    No existen mantenimientos registrados.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+</div>

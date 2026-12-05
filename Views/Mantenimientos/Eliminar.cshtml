@@ -1,0 +1,84 @@
+﻿@model Mantenimientos_AD02.Models.Mantenimiento
+
+@{
+    ViewData["Title"] = "Eliminar mantenimiento";
+}
+
+<div class="container mt-4">
+
+    <div class="mb-4">
+        <h2 class="fw-bold text-danger">Eliminar mantenimiento</h2>
+        <p class="text-muted">
+            Revise la información antes de confirmar la eliminación.
+        </p>
+    </div>
+
+    <div class="card shadow-sm border-danger">
+        <div class="card-body p-4">
+
+            <div class="alert alert-warning">
+                <strong>Atención:</strong>
+                ¿Está seguro de que desea eliminar este mantenimiento?
+                Esta acción no se puede deshacer.
+            </div>
+
+            <dl class="row">
+
+                <dt class="col-sm-3">Código</dt>
+                <dd class="col-sm-9">@Model.Id</dd>
+
+                <dt class="col-sm-3">Vehículo</dt>
+                <dd class="col-sm-9">
+                    @(Model.Vehiculo?.Placa ?? "Sin vehículo")
+                </dd>
+
+                <dt class="col-sm-3">Tipo de mantenimiento</dt>
+                <dd class="col-sm-9">
+                    @(Model.TipoMantenimiento?.Nombre ?? "Sin tipo")
+                </dd>
+
+                <dt class="col-sm-3">Fecha</dt>
+                <dd class="col-sm-9">
+                    @Model.Fecha.ToString("dd/MM/yyyy")
+                </dd>
+
+                <dt class="col-sm-3">Hora</dt>
+                <dd class="col-sm-9">
+                    @Model.Hora.ToString(@"hh\:mm")
+                </dd>
+
+                <dt class="col-sm-3">Kilometraje</dt>
+                <dd class="col-sm-9">
+                    @Model.Kilometraje.ToString("N0") km
+                </dd>
+
+                <dt class="col-sm-3">Estado</dt>
+                <dd class="col-sm-9">@Model.Estado</dd>
+
+                <dt class="col-sm-3">Observaciones</dt>
+                <dd class="col-sm-9">
+                    @(string.IsNullOrWhiteSpace(Model.Observaciones)
+                        ? "Sin observaciones"
+                        : Model.Observaciones)
+                </dd>
+
+            </dl>
+
+            <form asp-action="Eliminar" method="post">
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" name="id" value="@Model.Id" />
+
+                <button type="submit" class="btn btn-danger">
+                    Sí, eliminar mantenimiento
+                </button>
+
+                <a asp-action="Index" class="btn btn-secondary">
+                    Cancelar
+                </a>
+            </form>
+
+        </div>
+    </div>
+
+</div>
